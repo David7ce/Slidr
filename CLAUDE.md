@@ -1,5 +1,7 @@
 # Slidr
 
+Engineering standard: follow [STANDARDS.md](https://github.com/David7ce/AgenticHub/blob/main/STANDARDS.md); this file's project rules add to it.
+
 Local-first AI carousel generator for Instagram, LinkedIn, and TikTok.
 Next.js 16 + React 19 + TypeScript + Tailwind v4.
 

@@ -1,5 +1,7 @@
 # Slidr — Agent Instructions
 
+Engineering standard: follow [STANDARDS.md](https://github.com/David7ce/AgenticHub/blob/main/STANDARDS.md); this file's project rules add to it.
+
 Read by AI coding agents (Claude Code, Codex, Cursor, Copilot, Gemini) working on this repo.
 
 ## What is Slidr?
