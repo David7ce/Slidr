@@ -3,7 +3,6 @@
 Engineering standard: follow [STANDARDS.md](https://github.com/David7ce/AgenticHub/blob/main/STANDARDS.md); this file's project rules add to it.
 
 Local-first AI carousel generator for Instagram, LinkedIn, and TikTok.
-Next.js 16 + React 19 + TypeScript + Tailwind v4.
 
 ## The core invariant
 
@@ -12,48 +11,6 @@ Next.js 16 + React 19 + TypeScript + Tailwind v4.
 The AI writes **content only** — never HTML, CSS, colours, fonts, or layout. The
 renderer owns all visual design. If a feature needs the AI to emit markup, add a
 slide type instead.
-
-## Architecture
-
-- **Frontend**: chat panel (left), carousel preview (centre), slide filmstrip (bottom)
-- **LLM**: HTTP only — any OpenAI-compatible endpoint, SSE streaming
-- **Slides**: 9-variant discriminated union, zod-validated before storage
-- **Renderer**: deterministic templates driven by theme design tokens
-- **Storage**: `projects/<id>/{carousel.json, assets/, output/}`, async-mutex + atomic writes
-- **Export**: Puppeteer → PNG/JPG ZIP, Sharp for sRGB
-
-## Key files
-
-- `src/types/carousel.ts` — `Slide` union (9 types), `DIMENSIONS`
-- `src/lib/slides/schema.ts` — zod schemas; the AI↔storage contract
-- `src/lib/render/` — `tokens.ts`, `primitives.ts`, `templates.ts`, `index.ts`
-- `src/lib/slide-html.ts` — `wrapSlideHtml()`, shared preview/export contract
-- `src/lib/projects.ts` — project storage; all mutations go through here
-- `src/lib/carousels.ts` — re-export shim over `projects.ts`
-- `src/lib/llm/adapter.ts` — `executeToolCall()` with zod validation
-- `src/lib/llm/tools.ts` — tool schemas exposed to the model
-- `src/lib/chat-system-prompt.ts` — the content-strategist prompt
-- `src/lib/export-slides.ts` — Puppeteer export pipeline
-- `src/lib/themes/parser.ts` — parses `DESIGN.md` → `Theme`
-
-## Slide types
-
-`cover` · `text` · `comparison` · `statistic` · `timeline` · `process` ·
-`diagram` · `quote` · `conclusion`
-
-## Themes
-
-14 presets in `src/lib/themes/presets/`: `swiss-grid`, `editorial-mono`,
-`minimal-mono`, `paper-editorial`, `midnight-neon`, `neo-brutalism-bold`,
-`gradient-mesh-aurora`, `tech-startup`, `blueprint-technical`,
-`scientific-journal`, `warm-print`, `coastal-editorial`, `terminal-green`,
-`terracotta-studio`.
-
-## Sizes
-
-Instagram: `ig-1:1`, `ig-4:5` (recommended), `ig-3:4`, `ig-9:16`
-LinkedIn: `li-1:1`, `li-4:5` (recommended), `li-16:9`
-TikTok: `tt-9:16` (recommended)
 
 ## Conventions
 
