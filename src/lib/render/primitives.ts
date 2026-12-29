@@ -155,6 +155,11 @@ export function bullets(items: string[], t: RenderTokens): string {
   return `<ul style="list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:${Math.round(t.gap * 0.7)}px;">${rows}</ul>`;
 }
 
+/** Card outline. Strong enough to read on dark themes, where surface and background are close. */
+export function cardBorder(t: RenderTokens): string {
+  return `color-mix(in srgb, ${t.colors.text} 26%, transparent)`;
+}
+
 /**
  * A surface card used by the comparison template.
  *
@@ -173,7 +178,7 @@ export function card(
     min-width:0;
     max-height:${maxHeight}px;
     background:${t.colors.surface};
-    border:1px solid color-mix(in srgb, ${t.colors.text} 12%, transparent);
+    border:1px solid ${cardBorder(t)};
     border-radius:${radius}px;
     padding:${Math.round(t.pad * 0.5)}px;
     display:flex;

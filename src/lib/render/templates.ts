@@ -11,7 +11,7 @@ import type {
   SlideBrand,
 } from "@/types/carousel";
 import type { RenderTokens } from "./tokens";
-import { esc, shell, eyebrow, heading, rule, bullets, card, badge, stack } from "./primitives";
+import { esc, shell, eyebrow, heading, rule, bullets, card, cardBorder, badge, stack } from "./primitives";
 import { fitHeading, fitBody } from "./fit";
 import { coverFigure } from "./visual";
 
@@ -32,6 +32,9 @@ function contentBox(t: RenderTokens): { width: number; height: number } {
     height: t.height - t.pad * 2,
   };
 }
+
+/** 9:16 and similar: side-by-side columns and full-height rows look stretched there. */
+const isTall = (t: RenderTokens) => t.height / t.width > 1.5;
 
 // --- cover -----------------------------------------------------------------
 
@@ -110,7 +113,9 @@ export function renderComparison(slide: ComparisonSlide, ctx: TemplateContext): 
       ${bullets(data.items, t)}
       `,
       t,
-      accent
+      accent,
+      // Stacked, two cards share the height.
+      isTall(t) ? Math.round(t.height * 0.28) : undefined
     );
 
   const inner = `
@@ -118,7 +123,7 @@ export function renderComparison(slide: ComparisonSlide, ctx: TemplateContext): 
       ${heading(slide.title, t)}
       ${rule(t)}
     </div>
-    <div style="display:flex; gap:${t.gap}px; flex:1; min-height:0;">
+    <div style="display:flex; flex-direction:${isTall(t) ? "column" : "row"}; justify-content:center; gap:${t.gap}px; flex:1; min-height:0;">
       ${side(slide.left, false)}
       ${side(slide.right, true)}
     </div>
@@ -236,9 +241,9 @@ export function renderDiagram(slide: DiagramSlide, ctx: TemplateContext): string
       <div style="
         flex:1 1 ${Math.round(42 * t.scale)}%;
         min-width:0;
-        height:${Math.round(t.height * 0.17)}px;
+        height:${Math.round(t.height * (isTall(t) ? 0.14 : 0.17))}px;
         background:${t.colors.surface};
-        border:1px solid color-mix(in srgb, ${t.colors.text} 12%, transparent);
+        border:1px solid ${cardBorder(t)};
         border-radius:${Math.round(16 * t.scale)}px;
         padding:${Math.round(t.pad * 0.35)}px;
         display:flex;
@@ -271,7 +276,7 @@ export function renderDiagram(slide: DiagramSlide, ctx: TemplateContext): string
       ">${esc(slide.center)}</div>
       <div style="width:${Math.max(2, Math.round(3 * t.scale))}px; height:${Math.round(t.gap * 0.9)}px; background:${t.colors.accent}; opacity:0.5;"></div>
       <div style="width:80%; height:${Math.max(2, Math.round(2 * t.scale))}px; background:color-mix(in srgb, ${t.colors.accent} 45%, transparent);"></div>
-      <div style="display:flex; flex-wrap:wrap; gap:${Math.round(t.gap * 0.6)}px; width:100%; flex:1; min-height:0; align-content:stretch;">
+      <div style="display:flex; flex-wrap:wrap; gap:${Math.round(t.gap * 0.6)}px; width:100%; ${isTall(t) ? "" : "flex:1; min-height:0; align-content:stretch;"}">
         ${nodes}
       </div>
     </div>

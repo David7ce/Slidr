@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## Unreleased
 
+### Fixed
+
+- 9:16: comparisons stack, diagrams group instead of stretching, and card outlines show on dark themes.
+
 ### Added
 
 - `bars` and `choices` slides, a cover drawing, logos, icons and TikTok safe margins.
