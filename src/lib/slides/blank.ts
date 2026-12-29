@@ -63,6 +63,16 @@ export function createBlankSlide(type: string): SlideContent | null {
     case "conclusion":
       return { type: "conclusion", title: "New conclusion", body: "", cta: "" };
 
+    case "bars":
+      return {
+        type: "bars",
+        title: "New chart",
+        groups: [{ label: "What it measures", bars: [{ label: "A", value: 1, display: "1" }, { label: "B", value: 2, display: "2" }] }],
+      };
+
+    case "choices":
+      return { type: "choices", title: "New choices", items: [{ mark: "A", title: "First" }, { mark: "B", title: "Second" }] };
+
     default:
       return null;
   }

@@ -10,12 +10,19 @@ import { SLIDE_TYPES } from "@/types/carousel";
  */
 
 const nonEmpty = (max: number) => z.string().trim().min(1).max(max);
+const series = z.number().int().min(0).max(3).optional();
+const optional = (max: number) => z.string().trim().max(max).optional();
 
 export const coverSlideSchema = z.object({
   type: z.literal("cover"),
   title: nonEmpty(120),
   subtitle: z.string().trim().max(200).optional(),
   eyebrow: z.string().trim().max(60).optional(),
+  figure: z
+    .array(z.object({ label: nonEmpty(8), units: z.number().int().min(1).max(6), series }))
+    .min(2)
+    .max(3)
+    .optional(),
 });
 
 export const textSlideSchema = z.object({
@@ -109,6 +116,47 @@ export const conclusionSlideSchema = z.object({
   cta: z.string().trim().max(80).optional(),
 });
 
+export const barsSlideSchema = z.object({
+  type: z.literal("bars"),
+  eyebrow: optional(60),
+  title: nonEmpty(80),
+  groups: z
+    .array(
+      z.object({
+        label: nonEmpty(60),
+        bars: z
+          .array(z.object({ label: nonEmpty(24), value: z.number().min(0), display: nonEmpty(16), series }))
+          .min(2)
+          .max(4),
+      })
+    )
+    .min(1)
+    .max(2),
+  takeaway: optional(100),
+  footnote: optional(160),
+});
+
+export const choicesSlideSchema = z.object({
+  type: z.literal("choices"),
+  eyebrow: optional(60),
+  title: nonEmpty(80),
+  style: z.enum(["tiles", "solid"]).optional(),
+  items: z
+    .array(
+      z.object({
+        mark: optional(3),
+        title: nonEmpty(40),
+        text: optional(70),
+        icon: z.enum(["puzzle", "bolt", "swap", "frame"]).optional(),
+        series,
+      })
+    )
+    .min(2)
+    .max(4),
+  takeaway: optional(100),
+  footnote: optional(160),
+});
+
 export const slideContentSchema = z.discriminatedUnion("type", [
   coverSlideSchema,
   textSlideSchema,
@@ -119,6 +167,8 @@ export const slideContentSchema = z.discriminatedUnion("type", [
   diagramSlideSchema,
   quoteSlideSchema,
   conclusionSlideSchema,
+  barsSlideSchema,
+  choicesSlideSchema,
 ]);
 
 export const slideTypeSchema = z.enum(SLIDE_TYPES as [string, ...string[]]);

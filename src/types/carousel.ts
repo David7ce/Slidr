@@ -30,7 +30,9 @@ export type SlideType =
   | "process"
   | "diagram"
   | "quote"
-  | "conclusion";
+  | "conclusion"
+  | "bars"
+  | "choices";
 
 export const SLIDE_TYPES: SlideType[] = [
   "cover",
@@ -42,6 +44,8 @@ export const SLIDE_TYPES: SlideType[] = [
   "diagram",
   "quote",
   "conclusion",
+  "bars",
+  "choices",
 ];
 
 interface SlideBase {
@@ -56,6 +60,8 @@ export interface CoverSlide extends SlideBase {
   title: string;
   subtitle?: string;
   eyebrow?: string;
+  /** Stacked columns that show a ratio, such as 1 against 5. */
+  figure?: CoverFigure[];
 }
 
 export interface TextSlide extends SlideBase {
@@ -136,6 +142,34 @@ export interface ConclusionSlide extends SlideBase {
   cta?: string;
 }
 
+export interface CoverFigure {
+  label: string;
+  units: number;
+  series?: number;
+}
+
+export type SlideIcon = "puzzle" | "bolt" | "swap" | "frame";
+
+export interface BarsSlide extends SlideBase {
+  type: "bars";
+  eyebrow?: string;
+  title: string;
+  groups: { label: string; bars: { label: string; value: number; display: string; series?: number }[] }[];
+  takeaway?: string;
+  footnote?: string;
+}
+
+export interface ChoicesSlide extends SlideBase {
+  type: "choices";
+  eyebrow?: string;
+  title: string;
+  /** "solid" fills each tile with its series colour, for a closing slide. */
+  style?: "tiles" | "solid";
+  items: { mark?: string; title: string; text?: string; icon?: SlideIcon; series?: number }[];
+  takeaway?: string;
+  footnote?: string;
+}
+
 export type Slide =
   | CoverSlide
   | TextSlide
@@ -145,7 +179,9 @@ export type Slide =
   | ProcessSlide
   | DiagramSlide
   | QuoteSlide
-  | ConclusionSlide;
+  | ConclusionSlide
+  | BarsSlide
+  | ChoicesSlide;
 
 /**
  * Brand mark rendered in every slide's footer.

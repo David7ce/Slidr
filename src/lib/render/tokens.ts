@@ -30,6 +30,8 @@ export interface RenderTokens {
   brandPlacement: BrandPlacement;
   /** Base padding in px, already scaled. */
   pad: number;
+  /** Margins that replace `pad` where the app draws its own buttons over the card. */
+  safe?: { top: number; right: number; bottom: number; left: number };
   /** Base gap in px, already scaled. */
   gap: number;
   sizes: {
@@ -92,6 +94,7 @@ export function buildTokens(theme: Theme, ratio: AspectRatio): RenderTokens {
     },
     brandPlacement: theme.brandPlacement ?? "footer",
     pad: s(80),
+    safe: ratio === "tt-9:16" ? { top: 120, right: 180, bottom: 400, left: 120 } : undefined,
     gap: s(28),
     sizes: {
       hook: s(104),

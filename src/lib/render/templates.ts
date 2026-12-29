@@ -13,6 +13,7 @@ import type {
 import type { RenderTokens } from "./tokens";
 import { esc, shell, eyebrow, heading, rule, bullets, card, badge, stack } from "./primitives";
 import { fitHeading, fitBody } from "./fit";
+import { coverFigure } from "./visual";
 
 export interface TemplateContext {
   tokens: RenderTokens;
@@ -64,7 +65,7 @@ export function renderCover(slide: CoverSlide, ctx: TemplateContext): string {
       color:${t.colors.text};
       margin:0;
     ">${esc(slide.title)}</h1>
-    ${rule(t)}
+    ${slide.figure ? coverFigure(slide.figure, t) : rule(t)}
     ${slide.subtitle ? `<p style="font-family:${t.fonts.bodyStack}; font-size:${t.sizes.h2}px; line-height:1.4; color:${t.colors.text}; opacity:0.75; margin:0; max-width:85%;">${esc(slide.subtitle)}</p>` : ""}
   `;
   return shell(inner, { ...ctx, center: true, gradient: true });

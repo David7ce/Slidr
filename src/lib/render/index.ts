@@ -14,6 +14,7 @@ import {
   renderConclusion,
   type TemplateContext,
 } from "./templates";
+import { renderBars, renderChoices } from "./visual";
 
 export { buildTokens, computeScale } from "./tokens";
 export type { RenderTokens } from "./tokens";
@@ -57,6 +58,10 @@ export function renderSlide(
       return renderQuote(slide, ctx);
     case "conclusion":
       return renderConclusion(slide, ctx);
+    case "bars":
+      return renderBars(slide, ctx);
+    case "choices":
+      return renderChoices(slide, ctx);
     default: {
       // Exhaustiveness guard — unknown types render a safe fallback.
       const never: never = slide;

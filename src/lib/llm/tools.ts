@@ -22,6 +22,8 @@ const slideContentProperties = {
       "diagram",
       "quote",
       "conclusion",
+      "bars",
+      "choices",
     ],
     description: "The semantic slide type. Choose the type that best fits the content.",
   },
@@ -105,6 +107,24 @@ const slideContentProperties = {
   quote: { type: "string", description: "quote only — the quotation text." },
   attribution: { type: "string", description: "quote only — who said it." },
   cta: { type: "string", description: "conclusion only — short call to action." },
+  figure: {
+    type: "array",
+    description: "cover only — 2 or 3 stacked columns showing a ratio: {label, units 1-6, series 0-3}.",
+    items: { type: "object" },
+  },
+  groups: {
+    type: "array",
+    description: "bars only — 1 or 2 groups: {label, bars: [{label, value, display, series 0-3}]}.",
+    items: { type: "object" },
+  },
+  items: {
+    type: "array",
+    description: "choices only — 2 to 4 tiles: {mark, title, text, icon: puzzle|bolt|swap|frame, series 0-3}.",
+    items: { type: "object" },
+  },
+  style: { type: "string", enum: ["tiles", "solid"], description: "choices only." },
+  takeaway: { type: "string", description: "bars/choices — one closing sentence." },
+  footnote: { type: "string", description: "bars/choices — source or small print." },
   notes: { type: "string", description: "Optional internal note about this slide." },
 };
 

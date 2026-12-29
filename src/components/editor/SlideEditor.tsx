@@ -301,6 +301,14 @@ function SlideFields({ draft, setDraft }: { draft: Slide; setDraft: SetDraft }) 
         </>
       );
 
+    case "bars":
+    case "choices":
+      return (
+        <p className="text-sm text-muted-foreground">
+          Edit this slide through the chat, or in the project&apos;s carousel.json.
+        </p>
+      );
+
     case "conclusion":
       return (
         <>

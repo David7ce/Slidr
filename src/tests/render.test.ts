@@ -35,6 +35,11 @@ const byType: Record<string, Record<string, unknown>> = {
   diagram: { title: "Architecture", center: "Learning", nodes: [{ label: "Inputs" }, { label: "Weights" }] },
   quote: { quote: "The brain is a computer made of wetware.", attribution: "Neuroscience" },
   conclusion: { title: "One principle", body: "Both adjust connections.", cta: "Follow" },
+  bars: {
+    title: "Cost",
+    groups: [{ label: "Per task", bars: [{ label: "A", value: 1, display: "1", series: 0 }, { label: "B", value: 2, display: "2" }] }],
+  },
+  choices: { title: "Pick one", items: [{ mark: "A", title: "One", icon: "bolt" }, { title: "Two", text: "Why" }] },
 };
 
 const SLIDE_TYPES = Object.keys(byType);

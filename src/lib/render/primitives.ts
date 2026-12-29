@@ -54,18 +54,23 @@ export function shell(inner: string, opts: ShellOptions): string {
       <span style="flex-shrink:0;">${String(index).padStart(2, "0")} / ${String(total).padStart(2, "0")}</span>
     </div>`;
 
+  const inset = t.safe ?? { top: t.pad, right: t.pad, bottom: t.pad, left: t.pad };
+  // A corner brand sits inside the top margin, so the content starts below it.
+  const brandRoom = t.safe && placement === "corner" && brandMark ? t.sizes.small * 2 + 16 : 0;
+
   // Non-footer placements render the brand as an absolutely-positioned layer
   // so it never participates in the flex layout.
   const brandLayer =
     placement !== "footer" && brandMark
       ? placement === "corner"
-        ? `<div style="position:absolute; top:${t.pad}px; left:${t.pad}px; z-index:2; font-family:${t.fonts.bodyStack}; font-size:${t.sizes.small}px; color:${t.colors.text}; opacity:0.6; letter-spacing:0.08em; text-transform:uppercase;">${brandMark}</div>`
+        ? `<div style="position:absolute; top:${inset.top}px; left:${inset.left}px; z-index:2; font-family:${t.fonts.bodyStack}; font-size:${t.sizes.small}px; color:${t.colors.text}; opacity:0.6; letter-spacing:0.08em; text-transform:uppercase;">${brandMark}</div>`
         : placement === "watermark"
           ? `<div style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; z-index:0; pointer-events:none; font-family:${t.fonts.headingStack}; font-size:${Math.round(t.sizes.hook * 1.6)}px; font-weight:800; color:${t.colors.text}; opacity:0.06; letter-spacing:-0.02em; white-space:nowrap; overflow:hidden;">${brandMark}</div>`
           : ""
       : "";
 
   const justify = center ? "center" : "flex-start";
+
 
   return `
   <div style="
@@ -77,7 +82,7 @@ export function shell(inner: string, opts: ShellOptions): string {
     font-family:${t.fonts.bodyStack};
     display:flex;
     flex-direction:column;
-    padding:${t.pad}px;
+    padding:${inset.top + brandRoom}px ${inset.right}px ${inset.bottom}px ${inset.left}px;
     box-sizing:border-box;
     overflow:hidden;
   ">

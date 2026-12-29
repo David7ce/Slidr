@@ -98,6 +98,10 @@ Choose the type that fits the content. Do not force content into the wrong type.
 | \`diagram\` | A concept and its parts | title, center, nodes[] |
 | \`quote\` | A quotation | quote, attribution |
 | \`conclusion\` | Closing takeaway + CTA | title, body, cta |
+| \`bars\` | Numbers to compare at a glance | title, groups[], takeaway, footnote |
+| \`choices\` | A quiz, a line-up or "which one are you" | title, items[], style, takeaway |
+
+Prefer \`bars\` and \`choices\` over \`text\` when the content has numbers or options.
 
 ## Narrative structure
 

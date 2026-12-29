@@ -16,6 +16,8 @@ const DESCRIPTIONS: Record<SlideType, string> = {
   diagram: "A concept and its parts",
   quote: "A quotation",
   conclusion: "Takeaway and call to action",
+  bars: "Horizontal bars by group",
+  choices: "Tiles with a letter or icon",
 };
 
 interface AddSlideDialogProps {
