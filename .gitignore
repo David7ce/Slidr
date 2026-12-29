@@ -48,7 +48,6 @@ next-env.d.ts
 
 # audit / tooling artifacts
 .playwright-cli/
-open-carrusel*.log
 /.next/cache/
 
 # OS

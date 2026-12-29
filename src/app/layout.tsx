@@ -1,21 +1,9 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
 export const metadata: Metadata = {
-  title: "Slidr — AI Carousel Maker for LinkedIn, Instagram & TikTok",
-  description:
-    "CLI-agnostic AI carousel maker. BYOK or use any coding CLI (Antigravity, Claude Code, Codex). 15 themes, multi-platform sizing, watermark + $11 lifetime unlock.",
+  title: "Slidr — social media cards",
+  description: "Local-first carousel maker for TikTok, Instagram and LinkedIn. The AI writes the content; fixed templates draw it.",
 };
 
 export default function RootLayout({
@@ -27,7 +15,7 @@ export default function RootLayout({
     <html
       lang="en"
       translate="no"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className="h-full antialiased"
       suppressHydrationWarning
     >
       <head>

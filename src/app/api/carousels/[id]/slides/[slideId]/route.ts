@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { updateSlide, deleteSlide } from "@/lib/carousels";
+import { updateSlide, deleteSlide } from "@/lib/projects";
 import { validateSlideContent } from "@/lib/slides/schema";
 
 export async function PUT(

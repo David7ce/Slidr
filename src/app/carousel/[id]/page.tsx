@@ -1,27 +1,23 @@
 "use client";
 
-import { useEffect, useState, useCallback, useRef, use, useMemo } from "react";
-import Link from "next/link";
+import { useState, useCallback, useRef, use, useMemo } from "react";
 import { useRouter } from "next/navigation";
-import { Trash2, Grid3X3, Maximize2, Settings, Palette, MessageSquare, Pencil } from "lucide-react";
 import { TopBar } from "@/components/layout/TopBar";
-import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { ChatPanel } from "@/components/chat/ChatPanel";
 import { CarouselPreview } from "@/components/editor/CarouselPreview";
 import { SlideFilmstrip } from "@/components/editor/SlideFilmstrip";
-import { SizeSelector } from "@/components/editor/SizeSelector";
-import { ExportButton } from "@/components/editor/ExportButton";
 import { CaptionPanel } from "@/components/editor/CaptionPanel";
 import { SlideEditor } from "@/components/editor/SlideEditor";
-import { AddSlideDialog } from "@/components/editor/AddSlideDialog";
+import { EditorToolbar, type Panel } from "@/components/editor/EditorToolbar";
+import { SidePanel } from "@/components/editor/SidePanel";
+import { CarouselLoading, CarouselNotFound, NoTheme } from "@/components/editor/EditorPlaceholders";
+import { useEditorData } from "@/components/editor/useEditorData";
 import { FullscreenPreview } from "@/components/editor/FullscreenPreview";
 import { ThemeGallery } from "@/components/themes/ThemeGallery";
 import { LlmConfigModal } from "@/components/llm/LlmConfigModal";
-import type { Carousel, AspectRatio, SlideBrand, Slide } from "@/types/carousel";
+import type { AspectRatio, SlideBrand, Slide } from "@/types/carousel";
 import type { LlmConfig } from "@/lib/llm/types";
-import type { Theme } from "@/types/theme";
-import type { BrandConfig } from "@/types/brand";
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -30,11 +26,6 @@ interface PageProps {
 export default function CarouselEditorPage({ params }: PageProps) {
   const { id } = use(params);
   const router = useRouter();
-  const [carousel, setCarousel] = useState<Carousel | null>(null);
-  const [themes, setThemes] = useState<Theme[]>([]);
-  const [notFound, setNotFound] = useState(false);
-  const [activeSlide, setActiveSlide] = useState(0);
-  const [llmConfigured, setLlmConfigured] = useState(true);
   const [chatOpen, setChatOpen] = useState(true);
   const [isGenerating, setIsGenerating] = useState(false);
   const [showSafeZones, setShowSafeZones] = useState(false);
@@ -43,8 +34,6 @@ export default function CarouselEditorPage({ params }: PageProps) {
   const [showCaptionPanel, setShowCaptionPanel] = useState(false);
   const [showEditorPanel, setShowEditorPanel] = useState(false);
   const [showLlmConfig, setShowLlmConfig] = useState(false);
-  const [llmConfig, setLlmConfig] = useState<LlmConfig | null>(null);
-  const [brand, setBrand] = useState<BrandConfig | null>(null);
   // Optimistic slide edits: while the user types in the editor, the preview
   // reflects the draft immediately instead of waiting for the save round-trip.
   const [draftSlide, setDraftSlide] = useState<Slide | null>(null);
@@ -58,86 +47,10 @@ export default function CarouselEditorPage({ params }: PageProps) {
 
   const chatInputRef = useRef<HTMLTextAreaElement | null>(null);
 
-  const fetchCarousel = useCallback(async () => {
-    try {
-      const res = await fetch(`/api/carousels/${id}`);
-      if (res.status === 404) {
-        setNotFound(true);
-        return;
-      }
-      if (res.ok) {
-        const data: Carousel = await res.json();
-        setCarousel((prev) => {
-          if (prev && data.slides.length > prev.slides.length) {
-            setActiveSlide(data.slides.length - 1);
-          } else {
-            setActiveSlide((prevIdx) =>
-              data.slides.length === 0 ? 0 : Math.min(prevIdx, data.slides.length - 1)
-            );
-          }
-          return data;
-        });
-      }
-    } catch {
-      // ignore network errors
-    }
-  }, [id]);
-
-  const fetchLlmConfig = useCallback(async () => {
-    try {
-      const res = await fetch("/api/llm-config");
-      const data = await res.json();
-      setLlmConfig(data.config);
-      setLlmConfigured(data.configured);
-    } catch {
-      // ignore
-    }
-  }, []);
-
-  const fetchBrand = useCallback(async () => {
-    try {
-      const res = await fetch("/api/brand");
-      if (res.ok) setBrand(await res.json());
-    } catch {
-      // ignore
-    }
-  }, []);
-
-  // Initial data load. State is set after `await`, so this cannot cascade
-  // synchronously; the rule cannot see through the async boundary.
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    void fetchCarousel();
-    void fetchLlmConfig();
-    void fetchBrand();
-  }, [fetchCarousel, fetchLlmConfig, fetchBrand]);
-
-  // Load the theme list once, then derive the active theme during render.
-  // Fetching per themeId change would also mean setting state inside an effect.
-  useEffect(() => {
-    let cancelled = false;
-    fetch("/api/themes")
-      .then((r) => r.json())
-      .then((data) => {
-        if (!cancelled) setThemes((data.themes as Theme[]) ?? []);
-      })
-      .catch(() => {
-        if (!cancelled) setThemes([]);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  const theme =
-    themes.find((t) => t.id === carousel?.themeId) ?? null;
-
-  // Poll for carousel updates while the AI is generating slides.
-  useEffect(() => {
-    if (!isGenerating) return;
-    const interval = setInterval(fetchCarousel, 500);
-    return () => clearInterval(interval);
-  }, [isGenerating, fetchCarousel]);
+  const {
+    carousel, setCarousel, notFound, activeSlide, setActiveSlide, brand, theme,
+    llmConfig, llmConfigured, fetchCarousel, fetchLlmConfig,
+  } = useEditorData(id, isGenerating);
 
   const handleAspectChange = async (ratio: AspectRatio) => {
     if (!carousel) return;
@@ -223,6 +136,14 @@ export default function CarouselEditorPage({ params }: PageProps) {
     setDraftSlide(null);
   }, []);
 
+  const togglePanel = (panel: Panel) => {
+    if (panel === "chat") setChatOpen((v) => !v);
+    else if (panel === "themes") setShowThemePanel((v) => !v);
+    else if (panel === "caption") setShowCaptionPanel((v) => !v);
+    else if (showEditorPanel) handleEditorClose();
+    else setShowEditorPanel(true);
+  };
+
   const handleSaveLlmConfig = async (config: LlmConfig) => {
     await fetch("/api/llm-config", {
       method: "PUT",
@@ -246,25 +167,8 @@ export default function CarouselEditorPage({ params }: PageProps) {
     return next;
   }, [slides, draftSlide]);
 
-  if (notFound) {
-    return (
-      <div className="h-full flex flex-col items-center justify-center gap-4">
-        <p className="text-lg font-semibold">Carousel not found</p>
-        <p className="text-sm text-muted-foreground">This carousel may have been deleted.</p>
-        <Link href="/" className="text-sm text-accent underline">
-          Back to dashboard
-        </Link>
-      </div>
-    );
-  }
-
-  if (!carousel) {
-    return (
-      <div className="h-full flex items-center justify-center">
-        <div className="h-8 w-8 border-2 border-accent border-t-transparent rounded-full animate-spin" />
-      </div>
-    );
-  }
+  if (notFound) return <CarouselNotFound />;
+  if (!carousel) return <CarouselLoading />;
 
   const brandMark: SlideBrand | undefined = brand
     ? {
@@ -336,38 +240,17 @@ export default function CarouselEditorPage({ params }: PageProps) {
         )}
 
         {showThemePanel && (
-          <div className="oc-fade w-72 border-r border-border shrink-0 flex flex-col bg-surface p-4 overflow-y-auto">
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-sm font-semibold flex items-center gap-1.5">
-                <Palette className="h-4 w-4" />
-                Themes
-              </span>
-              <Button variant="ghost" size="sm" onClick={() => setShowThemePanel(false)}>
-                ×
-              </Button>
+          <SidePanel title="Themes" onClose={() => setShowThemePanel(false)}>
+            <div className="p-4">
+              <ThemeGallery selectedThemeId={carousel.themeId ?? null} onSelect={handleThemeChange} />
             </div>
-            <ThemeGallery
-              selectedThemeId={carousel.themeId ?? null}
-              onSelect={handleThemeChange}
-            />
-          </div>
+          </SidePanel>
         )}
 
         {showCaptionPanel && (
-          <div className="oc-fade w-72 border-r border-border shrink-0 flex flex-col bg-surface overflow-y-auto">
-            <div className="flex items-center justify-between p-4 pb-0">
-              <span className="text-sm font-semibold">Caption</span>
-              <Button variant="ghost" size="sm" onClick={() => setShowCaptionPanel(false)}>
-                ×
-              </Button>
-            </div>
-            <CaptionPanel
-              carouselId={id}
-              caption={carousel.caption}
-              hashtags={carousel.hashtags}
-              onUpdate={fetchCarousel}
-            />
-          </div>
+          <SidePanel title="Caption" onClose={() => setShowCaptionPanel(false)}>
+            <CaptionPanel carouselId={id} caption={carousel.caption} hashtags={carousel.hashtags} onUpdate={fetchCarousel} />
+          </SidePanel>
         )}
 
         {showEditorPanel &&
@@ -390,82 +273,17 @@ export default function CarouselEditorPage({ params }: PageProps) {
           ))}
 
         <div className="flex-1 flex flex-col min-w-0 min-h-0">
-          <div className="h-11 border-b border-border bg-surface flex items-center px-4 gap-2 shrink-0 overflow-x-auto">
-            <SizeSelector value={carousel.aspectRatio} onChange={handleAspectChange} />
-            <div className="flex-1" />
-            <Button
-              variant={chatOpen ? "outline" : "ghost"}
-              size="sm"
-              onClick={() => setChatOpen(!chatOpen)}
-              className={chatOpen ? "border-accent text-accent" : "text-muted-foreground"}
-              aria-label="Toggle chat"
-              title="AI assistant"
-            >
-              <MessageSquare className="h-3.5 w-3.5" />
-            </Button>
-            <Button
-              variant={showThemePanel ? "outline" : "ghost"}
-              size="sm"
-              onClick={() => setShowThemePanel(!showThemePanel)}
-              className={showThemePanel ? "border-accent text-accent" : "text-muted-foreground"}
-              aria-label="Themes"
-              title="Theme gallery"
-            >
-              <Palette className="h-3.5 w-3.5" />
-            </Button>
-            <Button
-              variant={showCaptionPanel ? "outline" : "ghost"}
-              size="sm"
-              onClick={() => setShowCaptionPanel(!showCaptionPanel)}
-              className={showCaptionPanel ? "border-accent text-accent" : "text-muted-foreground"}
-              aria-label="Caption"
-              title="Caption & hashtags"
-            >
-              <Settings className="h-3.5 w-3.5" />
-            </Button>
-            <Button
-              variant={showEditorPanel ? "outline" : "ghost"}
-              size="sm"
-              onClick={() => (showEditorPanel ? handleEditorClose() : setShowEditorPanel(true))}
-              className={showEditorPanel ? "border-accent text-accent" : "text-muted-foreground"}
-              aria-label="Edit slide"
-              title="Edit slide content"
-            >
-              <Pencil className="h-3.5 w-3.5" />
-            </Button>
-            <AddSlideDialog carouselId={id} onAdded={fetchCarousel} />
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setShowFullscreen(true)}
-              className="text-muted-foreground"
-              aria-label="Fullscreen preview"
-              title="Fullscreen preview"
-            >
-              <Maximize2 className="h-3.5 w-3.5" />
-            </Button>
-            <Button
-              variant={showSafeZones ? "outline" : "ghost"}
-              size="sm"
-              onClick={() => setShowSafeZones(!showSafeZones)}
-              className={showSafeZones ? "border-accent text-accent" : "text-muted-foreground"}
-              aria-label="Toggle safe zones"
-              title="Safe zones"
-            >
-              <Grid3X3 className="h-3.5 w-3.5" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={handleDeleteCarousel}
-              className="text-muted-foreground hover:text-destructive"
-              aria-label="Delete carousel"
-              title="Delete carousel"
-            >
-              <Trash2 className="h-3.5 w-3.5" />
-            </Button>
-            <ExportButton carouselId={id} slideCount={carousel.slides.length} />
-          </div>
+          <EditorToolbar
+            carousel={carousel}
+            open={{ chat: chatOpen, themes: showThemePanel, caption: showCaptionPanel, editor: showEditorPanel }}
+            onToggle={togglePanel}
+            safeZones={showSafeZones}
+            onToggleSafeZones={() => setShowSafeZones((v) => !v)}
+            onFullscreen={() => setShowFullscreen(true)}
+            onDelete={handleDeleteCarousel}
+            onAspectChange={handleAspectChange}
+            onSlideAdded={fetchCarousel}
+          />
 
           {theme ? (
             <CarouselPreview
@@ -478,23 +296,7 @@ export default function CarouselEditorPage({ params }: PageProps) {
               brand={brandMark}
             />
           ) : (
-            <div className="flex-1 flex items-center justify-center bg-muted">
-              <div className="text-center text-muted-foreground p-8 max-w-xs">
-                <Palette className="h-8 w-8 mx-auto mb-3 opacity-40" />
-                <p className="text-sm font-medium">No theme selected</p>
-                <p className="text-xs mt-1">
-                  Pick a theme so slides can be rendered. The AI can also choose one for you.
-                </p>
-                <Button
-                  variant="accent"
-                  size="sm"
-                  className="mt-4"
-                  onClick={() => setShowThemePanel(true)}
-                >
-                  Choose a theme
-                </Button>
-              </div>
-            </div>
+            <NoTheme onChoose={() => setShowThemePanel(true)} />
           )}
 
           {theme && (

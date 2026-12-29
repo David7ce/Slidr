@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getBrand } from "@/lib/brand";
-import { getCarousel } from "@/lib/carousels";
+import { readCarousel } from "@/lib/projects";
 import { buildSystemPrompt } from "@/lib/chat-system-prompt";
 import { generateStream, getLlmConfig } from "@/lib/llm/adapter";
 import { getTheme, listThemes } from "@/lib/themes";
@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
   }
 
   const brand = await getBrand();
-  const carousel = carouselId ? await getCarousel(carouselId) : null;
+  const carousel = carouselId ? await readCarousel(carouselId) : null;
   const theme = carousel?.themeId ? await getTheme(carousel.themeId) : null;
   const availableThemes = await listThemes();
 

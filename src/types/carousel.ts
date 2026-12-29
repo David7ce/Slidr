@@ -252,4 +252,3 @@ export function getPlatform(ratio: AspectRatio): Platform {
 }
 
 export const MAX_SLIDES = 20;
-export const MAX_VERSIONS = 5;

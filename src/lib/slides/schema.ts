@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { SLIDE_TYPES } from "@/types/carousel";
 
 /**
  * Zod schemas for the structured slide model.
@@ -15,7 +14,7 @@ const optional = (max: number) => z.string().trim().max(max).optional();
 /** Only images uploaded to a project: no remote URLs in a slide. */
 const logo = z.string().regex(/^\/api\/projects\/[\w-]+\/assets\/[\w-]+\.(png|jpe?g|webp)$/).optional();
 
-export const coverSlideSchema = z.object({
+const coverSlideSchema = z.object({
   type: z.literal("cover"),
   title: nonEmpty(120),
   subtitle: z.string().trim().max(200).optional(),
@@ -28,14 +27,14 @@ export const coverSlideSchema = z.object({
   image: z.string().regex(/^\/api\/projects\/[\w-]+\/assets\/[\w-]+\.(png|jpe?g|webp)$/).optional(),
 });
 
-export const textSlideSchema = z.object({
+const textSlideSchema = z.object({
   type: z.literal("text"),
   title: nonEmpty(120),
   body: z.string().trim().max(600).optional(),
   bullets: z.array(nonEmpty(160)).max(6).optional(),
 });
 
-export const comparisonSlideSchema = z.object({
+const comparisonSlideSchema = z.object({
   type: z.literal("comparison"),
   title: nonEmpty(120),
   left: z.object({
@@ -48,7 +47,7 @@ export const comparisonSlideSchema = z.object({
   }),
 });
 
-export const statisticSlideSchema = z.object({
+const statisticSlideSchema = z.object({
   type: z.literal("statistic"),
   title: z.string().trim().max(120).optional(),
   stats: z
@@ -62,7 +61,7 @@ export const statisticSlideSchema = z.object({
     .max(4),
 });
 
-export const timelineSlideSchema = z.object({
+const timelineSlideSchema = z.object({
   type: z.literal("timeline"),
   title: nonEmpty(120),
   events: z
@@ -77,7 +76,7 @@ export const timelineSlideSchema = z.object({
     .max(6),
 });
 
-export const processSlideSchema = z.object({
+const processSlideSchema = z.object({
   type: z.literal("process"),
   title: nonEmpty(120),
   steps: z
@@ -91,7 +90,7 @@ export const processSlideSchema = z.object({
     .max(6),
 });
 
-export const diagramSlideSchema = z.object({
+const diagramSlideSchema = z.object({
   type: z.literal("diagram"),
   title: nonEmpty(120),
   center: nonEmpty(60),
@@ -106,20 +105,20 @@ export const diagramSlideSchema = z.object({
     .max(6),
 });
 
-export const quoteSlideSchema = z.object({
+const quoteSlideSchema = z.object({
   type: z.literal("quote"),
   quote: nonEmpty(300),
   attribution: z.string().trim().max(80).optional(),
 });
 
-export const conclusionSlideSchema = z.object({
+const conclusionSlideSchema = z.object({
   type: z.literal("conclusion"),
   title: nonEmpty(120),
   body: z.string().trim().max(400).optional(),
   cta: z.string().trim().max(80).optional(),
 });
 
-export const barsSlideSchema = z.object({
+const barsSlideSchema = z.object({
   type: z.literal("bars"),
   eyebrow: optional(60),
   title: nonEmpty(80),
@@ -140,7 +139,7 @@ export const barsSlideSchema = z.object({
   footnote: optional(160),
 });
 
-export const choicesSlideSchema = z.object({
+const choicesSlideSchema = z.object({
   type: z.literal("choices"),
   eyebrow: optional(60),
   title: nonEmpty(80),
@@ -162,7 +161,7 @@ export const choicesSlideSchema = z.object({
   footnote: optional(160),
 });
 
-export const slideContentSchema = z.discriminatedUnion("type", [
+const slideContentSchema = z.discriminatedUnion("type", [
   coverSlideSchema,
   textSlideSchema,
   comparisonSlideSchema,
@@ -175,14 +174,6 @@ export const slideContentSchema = z.discriminatedUnion("type", [
   barsSlideSchema,
   choicesSlideSchema,
 ]);
-
-export const slideTypeSchema = z.enum(SLIDE_TYPES as [string, ...string[]]);
-
-export const carouselMetaSchema = z.object({
-  title: z.string().trim().min(1).max(120).optional(),
-  theme: z.string().trim().max(60).optional(),
-  size: z.string().trim().max(20).optional(),
-});
 
 export type SlideContentInput = z.infer<typeof slideContentSchema>;
 

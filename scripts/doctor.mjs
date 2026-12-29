@@ -5,7 +5,7 @@
 
 import { existsSync, statSync, readFileSync, readdirSync } from "node:fs";
 import { execSync } from "node:child_process";
-import { homedir, platform } from "node:os";
+import { platform } from "node:os";
 import { join } from "node:path";
 
 const CHECK = "✓";
@@ -27,13 +27,6 @@ function tryExec(cmd) {
   } catch {
     return null;
   }
-}
-
-function probeBinary(bin) {
-  const cmd = platform() === "win32" ? "where" : "which";
-  const result = tryExec(`${cmd} ${bin}`);
-  if (result) return result.split("\n")[0];
-  return null;
 }
 
 // 1. Node version

@@ -8,8 +8,6 @@ import path from "path";
 import {
   createCarousel,
   readCarousel,
-  addSlide,
-  updateSlide,
   deleteSlide,
   reorderSlides,
   listCarousels,

@@ -1,9 +1,7 @@
 /**
  * Render the full matrix: every slide type × every aspect ratio × every theme.
  *
- * This is the visual-review companion to the roadmap's "Quality" item. It
- * renders all 9 slide types across all 8 aspect ratios for every theme preset,
- * writing PNGs into an organised tree so the output can be eyeballed:
+ * For looking at the result by eye, after a template or theme change:
  *
  *   /tmp/slidr-matrix/<theme>/<ratio>/<NN>-<type>.png
  *
@@ -31,6 +29,8 @@ const slides: Slide[] = [
   { id: "7", type: "text", order: 6, title: "Where they diverge", body: "Brains learn from a handful of examples. Networks need thousands.", bullets: ["Brains are analog", "Networks are digital", "Brains are embodied"] },
   { id: "8", type: "quote", order: 7, quote: "The brain is a computer made of wetware, and we are only beginning to read its instruction set.", attribution: "Computational Neuroscience" },
   { id: "9", type: "conclusion", order: 8, title: "Two systems, one principle", body: "Both learn by adjusting connections in response to error.", cta: "Follow for more" },
+  { id: "10", type: "bars", order: 9, title: "Power draw", groups: [{ label: "Watts", bars: [{ label: "Brain", value: 20, display: "20 W" }, { label: "Data centre", value: 100, display: "much more", series: 1 }] }], takeaway: "One runs on a sandwich." },
+  { id: "11", type: "choices", order: 10, title: "Which learns faster?", items: [{ mark: "A", title: "A child", text: "A few examples" }, { icon: "bolt", title: "A network", text: "Thousands", series: 1 }] },
 ];
 
 async function main() {

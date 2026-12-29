@@ -16,7 +16,6 @@ import {
 } from "./templates";
 import { renderBars, renderChoices } from "./visual";
 
-export { buildTokens, computeScale } from "./tokens";
 export type { RenderTokens } from "./tokens";
 
 /**
@@ -69,24 +68,6 @@ export function renderSlide(
       return "";
     }
   }
-}
-
-/**
- * Render every slide in a carousel. Returns body-level HTML per slide.
- */
-export function renderCarouselSlides(
-  slides: Slide[],
-  theme: Theme,
-  ratio: AspectRatio,
-  brand?: SlideBrand
-): string[] {
-  return slides.map((slide, i) =>
-    renderSlide(slide, theme, ratio, {
-      index: i + 1,
-      total: slides.length,
-      brand,
-    })
-  );
 }
 
 /** Collect the font families a rendered carousel needs. */

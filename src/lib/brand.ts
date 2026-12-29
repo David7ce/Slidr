@@ -24,7 +24,3 @@ export async function updateBrand(
   await writeData(FILE, updated);
   return updated;
 }
-
-export function isBrandConfigured(brand: BrandConfig): boolean {
-  return brand.name.trim().length > 0;
-}

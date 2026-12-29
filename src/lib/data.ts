@@ -14,11 +14,11 @@ function getMutex(filename: string): Mutex {
   return mutex;
 }
 
-export async function ensureDataDir(): Promise<void> {
+async function ensureDataDir(): Promise<void> {
   await mkdir(DATA_DIR, { recursive: true });
 }
 
-export async function readData<T>(filename: string): Promise<T> {
+async function readData<T>(filename: string): Promise<T> {
   const filePath = path.join(DATA_DIR, filename);
   try {
     const raw = await readFile(filePath, "utf-8");

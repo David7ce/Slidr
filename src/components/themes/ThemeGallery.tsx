@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Check, Palette } from "lucide-react";
+import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Theme } from "@/types/theme";
 
@@ -87,14 +87,5 @@ export function ThemeGallery({ selectedThemeId, onSelect }: ThemeGalleryProps) {
         );
       })}
     </div>
-  );
-}
-
-export function ThemeGalleryHeader() {
-  return (
-    <span className="text-sm font-semibold flex items-center gap-1.5">
-      <Palette className="h-4 w-4" />
-      Themes
-    </span>
   );
 }

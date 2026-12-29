@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { duplicateCarousel } from "@/lib/carousels";
+import { duplicateCarousel } from "@/lib/projects";
 
 export async function POST(
   _request: Request,

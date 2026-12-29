@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
-import { getCarousel, updateCarousel } from "@/lib/carousels";
+import { readCarousel, updateCarousel } from "@/lib/projects";
 
 export async function GET(
   _request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
-  const carousel = await getCarousel(id);
+  const carousel = await readCarousel(id);
   if (!carousel) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }

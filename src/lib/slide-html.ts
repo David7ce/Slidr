@@ -16,7 +16,7 @@ function resolveRatio(ratio: AspectRatio | string): AspectRatio {
  * Extract Google Font family names from slide HTML.
  * Looks for font-family declarations in inline styles and <style> tags.
  */
-export function extractFontFamilies(html: string): string[] {
+function extractFontFamilies(html: string): string[] {
   const families = new Set<string>();
   const regex = /font-family:\s*['"]?([^;'"}\n]+?)['"]?\s*[;}"]/g;
   let match;

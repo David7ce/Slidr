@@ -9,8 +9,8 @@ import {
   deleteSlide,
   reorderSlides,
   updateCarousel,
-  getCarousel,
-} from "@/lib/carousels";
+  readCarousel,
+} from "@/lib/projects";
 import { validateSlideContent } from "@/lib/slides/schema";
 import { ALL_ASPECT_RATIOS, type AspectRatio } from "@/types/carousel";
 import { listThemeIds } from "@/lib/themes";
@@ -25,7 +25,7 @@ export async function saveLlmConfig(config: LlmConfig): Promise<void> {
   await writeData(CONFIG_FILE, config);
 }
 
-export function getTools(): LlmTool[] {
+function getTools(): LlmTool[] {
   return SLIDE_TOOLS;
 }
 
@@ -121,7 +121,7 @@ export async function executeToolCall(
         if (!Array.isArray(slideIds) || slideIds.length === 0) {
           return { success: false, message: "slideIds must be a non-empty array." };
         }
-        const carousel = await getCarousel(carouselId);
+        const carousel = await readCarousel(carouselId);
         if (!carousel) return { success: false, message: "Carousel not found." };
         const known = new Set(carousel.slides.map((s) => s.id));
         const unknown = slideIds.filter((id) => !known.has(id));
@@ -247,5 +247,4 @@ export async function generateStream(
   }
 }
 
-export { PROVIDER_PRESETS, DEFAULT_CONFIG } from "./types";
 export type { LlmConfig, LlmMode, LlmStreamEvent } from "./types";

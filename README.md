@@ -57,7 +57,7 @@ Then: create a carousel → pick a theme → describe what you want → export.
 
 ## The slide model
 
-Nine semantic types. The AI chooses the type that fits the content.
+Eleven semantic types. The AI chooses the type that fits the content.
 
 | Type | Use for | Fields |
 |---|---|---|
@@ -70,6 +70,8 @@ Nine semantic types. The AI chooses the type that fits the content.
 | `diagram` | A concept and its parts | `title`, `center`, `nodes[]` |
 | `quote` | A quotation | `quote`, `attribution` |
 | `conclusion` | Takeaway + call to action | `title`, `body`, `cta` |
+| `bars` | Numbers to compare at a glance | `title`, `groups[]`, `takeaway`, `footnote` |
+| `choices` | A line-up or a quiz | `title`, `items[]`, `style`, `takeaway` |
 
 Every payload is validated with zod before it reaches storage. Malformed model
 output is rejected with a corrective message, so the AI retries instead of
@@ -166,7 +168,6 @@ src/
     render/                tokens.ts · primitives.ts · templates.ts
     slide-html.ts          wrapSlideHtml() — shared preview/export contract
     projects.ts            projects/<id>/ storage, mutex + atomic writes
-    carousels.ts           re-export shim over projects.ts
     llm/                   adapter.ts · http-client.ts · tools.ts · types.ts
     chat-system-prompt.ts  the content-strategist prompt
     export-slides.ts       Puppeteer → PNG/JPG
@@ -185,25 +186,15 @@ wrong. Add a slide type instead.
 ```bash
 pnpm dev            # dev server
 pnpm build          # production build
-pnpm test           # jest — renderer contract + schema tests
+pnpm typecheck      # tsc
+pnpm lint           # eslint
+pnpm test           # jest
 pnpm doctor         # environment diagnostics
+pnpm check:e2e      # storage, AI tools and export, end to end
+pnpm check:render   # render every type, size and theme to look at the PNGs
 ```
 
-Verify renderer changes visually — always look at the PNGs:
-
-```bash
-pnpm exec tsx --tsconfig tsconfig.json scripts/verify-render.mts
-# → /tmp/slidr-verify
-```
-
-End-to-end check of storage → AI tools → export:
-
-```bash
-pnpm exec tsx --tsconfig tsconfig.json scripts/verify-e2e.mts
-```
-
-See AgenticHub/workspaces-dashboard/working/ROADMAP.md for pending work and
-[docs/RELEASES.md](docs/RELEASES.md) for what has shipped.
+What has shipped: [CHANGELOG.md](CHANGELOG.md).
 
 ---
 

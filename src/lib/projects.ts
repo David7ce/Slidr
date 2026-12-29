@@ -43,26 +43,26 @@ function assertSafeId(id: string): void {
   }
 }
 
-export function projectDir(id: string): string {
+function projectDir(id: string): string {
   assertSafeId(id);
   return path.join(PROJECTS_DIR, id);
 }
 
-export function assetsDir(id: string): string {
+function assetsDir(id: string): string {
   return path.join(projectDir(id), ASSETS_DIR);
 }
 
-export function outputDir(id: string): string {
+function outputDir(id: string): string {
   return path.join(projectDir(id), OUTPUT_DIR);
 }
 
 /** Strip a filename down to something safe for use inside assets/. */
-export function safeAssetName(name: string): string {
+function safeAssetName(name: string): string {
   return path.basename(name).replace(/[^a-zA-Z0-9._-]/g, "_");
 }
 
 /** Public URL for an asset served by /api/projects/[id]/assets/[name]. */
-export function assetUrl(id: string, name: string): string {
+function assetUrl(id: string, name: string): string {
   return `/api/projects/${id}/assets/${safeAssetName(name)}`;
 }
 
@@ -82,7 +82,7 @@ export async function readCarousel(id: string): Promise<Carousel | null> {
  * Write carousel.json atomically. Assumes the caller does NOT hold this
  * project's mutex.
  */
-export async function writeCarousel(carousel: Carousel): Promise<void> {
+async function writeCarousel(carousel: Carousel): Promise<void> {
   const id = carousel.id;
   assertSafeId(id);
   const mutex = getMutex(id);

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { addSlide, reorderSlides, getCarousel } from "@/lib/carousels";
+import { addSlide, reorderSlides, readCarousel } from "@/lib/projects";
 import { validateSlideContent } from "@/lib/slides/schema";
 
 /**
@@ -60,7 +60,7 @@ export async function PUT(
       );
     }
 
-    const carousel = await getCarousel(id);
+    const carousel = await readCarousel(id);
     return NextResponse.json({ slides: carousel?.slides ?? [] });
   } catch {
     return NextResponse.json({ error: "Invalid request" }, { status: 400 });

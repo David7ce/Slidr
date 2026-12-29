@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { listCarousels, createCarousel } from "@/lib/carousels";
+import { listCarousels, createCarousel } from "@/lib/projects";
 import type { AspectRatio } from "@/types/carousel";
 import { ALL_ASPECT_RATIOS } from "@/types/carousel";
 

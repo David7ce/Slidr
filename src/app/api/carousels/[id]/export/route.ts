@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import archiver from "archiver";
-import { getCarousel } from "@/lib/carousels";
+import { readCarousel } from "@/lib/projects";
 import { writeOutput } from "@/lib/projects";
 import { getBrand } from "@/lib/brand";
 import type { SlideBrand } from "@/types/carousel";
@@ -15,7 +15,7 @@ export async function POST(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
-  const carousel = await getCarousel(id);
+  const carousel = await readCarousel(id);
 
   if (!carousel) {
     return NextResponse.json({ error: "Carousel not found" }, { status: 404 });

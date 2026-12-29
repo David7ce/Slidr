@@ -22,22 +22,22 @@ emit markup, the design is wrong: add a slide type instead.
 
 - **Framework**: Next.js 16 (Turbopack) + React 19 + TypeScript 5 + Tailwind v4
 - **LLM**: HTTP only — any OpenAI-compatible endpoint (OpenAI SDK), SSE streaming
-- **Slides**: 9-variant discriminated union, zod-validated before storage
+- **Slides**: 11-variant discriminated union, zod-validated before storage
 - **Renderer**: deterministic templates driven by theme design tokens
 - **Storage**: `projects/<id>/` directories, async-mutex + atomic writes
 - **Export**: Puppeteer → PNG/JPG ZIP, Sharp for sRGB
 
 ## Key files
 
-- `src/types/carousel.ts` — `Slide` union (9 types), `DIMENSIONS`, platform helpers
+- `src/types/carousel.ts` — `Slide` union (11 types), `DIMENSIONS`, platform helpers
 - `src/lib/slides/schema.ts` — zod schemas; the AI↔storage contract
 - `src/lib/render/tokens.ts` — theme → design tokens (palette, fonts, sizes, scale)
 - `src/lib/render/primitives.ts` — `shell()`, `heading()`, `bullets()`, `card()`, `stack()`
 - `src/lib/render/templates.ts` — one function per slide type
+- `src/lib/render/visual.ts` — the `bars` and `choices` templates and their icons
 - `src/lib/render/index.ts` — `renderSlide()` dispatcher
 - `src/lib/slide-html.ts` — `wrapSlideHtml()`, the shared preview/export contract
 - `src/lib/projects.ts` — project storage; all mutations go through here
-- `src/lib/carousels.ts` — re-export shim over `projects.ts` (legacy import name)
 - `src/lib/llm/adapter.ts` — `executeToolCall()` with zod validation
 - `src/lib/llm/tools.ts` — tool schemas exposed to the model
 - `src/lib/chat-system-prompt.ts` — the content-strategist prompt
@@ -78,10 +78,10 @@ emit markup, the design is wrong: add a slide type instead.
 ## Verification
 
 ```bash
-pnpm test                                                    # 26 tests
-pnpm exec tsx --tsconfig tsconfig.json scripts/verify-render.mts   # → /tmp/slidr-verify
-pnpm exec tsx --tsconfig tsconfig.json scripts/verify-e2e.mts      # 31 assertions
-pnpm exec next build
+pnpm typecheck && pnpm lint && pnpm test
+pnpm check:e2e      # storage, AI tools and export, end to end
+pnpm check:render   # every type, size and theme → /tmp/slidr-matrix
+pnpm build
 ```
 
 **After any template change, look at the rendered PNGs.** Rendering succeeding
