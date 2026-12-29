@@ -35,6 +35,10 @@ const ICONS: Record<SlideIcon, string> = {
 const icon = (name: SlideIcon, size: number) =>
   `<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink:0;">${ICONS[name]}</svg>`;
 
+/** An uploaded logo on a dark-or-light chip, so it reads on any tile colour. */
+const logoChip = (src: string, size: number, t: RenderTokens) =>
+  `<span style="flex-shrink:0; display:flex; padding:${size * 0.16}px; border-radius:${size * 0.24}px; background:${t.colors.background};"><img src="${esc(src)}" alt="" style="width:${size}px; height:${size}px; object-fit:contain;" /></span>`;
+
 /** Eyebrow and title at the top, the drawing in the middle, the takeaway below. */
 function frame(
   slide: BarsSlide | ChoicesSlide,
@@ -66,7 +70,7 @@ export function renderBars(slide: BarsSlide, ctx: TemplateContext): string {
       (b) => `
       <div style="display:flex; flex-direction:column; gap:10px;">
         <div style="display:flex; justify-content:space-between; gap:16px; font-size:36px; font-weight:700; white-space:nowrap;">
-          <span style="color:${seriesColor(b.series, t)};">${esc(b.label)}</span><span>${esc(b.display)}</span>
+          <span style="display:flex; align-items:center; gap:14px; color:${seriesColor(b.series, t)};">${b.logo ? logoChip(b.logo, 36, t) : ""}${esc(b.label)}</span><span>${esc(b.display)}</span>
         </div>
         <div style="height:40px; width:${max > 0 ? Math.max(3, (b.value / max) * 100) : 3}%; border-radius:12px; background:${seriesColor(b.series, t)};"></div>
       </div>`
@@ -88,12 +92,14 @@ export function renderChoices(slide: ChoicesSlide, ctx: TemplateContext): string
     return `
     <div style="display:flex; align-items:center; gap:28px; min-height:150px; padding:22px 32px; border-radius:24px; background:${solid ? color : `color-mix(in srgb, ${t.colors.text} 9%, ${t.colors.background})`}; color:${ink};">
       ${item.mark ? `<span style="font-family:${t.fonts.headingStack}; font-size:56px; font-weight:800; color:${accent};">${esc(item.mark)}</span>` : ""}
-      ${!item.mark && item.icon ? `<span style="color:${accent}; display:flex;">${icon(item.icon, 80)}</span>` : ""}
+      ${!item.mark && item.logo ? logoChip(item.logo, 76, t) : ""}
+      ${!item.mark && !item.logo && item.icon ? `<span style="color:${accent}; display:flex;">${icon(item.icon, 80)}</span>` : ""}
       <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:6px;">
         <span style="font-size:44px; font-weight:800; color:${item.text ? accent : ink};">${esc(item.title)}</span>
         ${item.text ? `<span style="font-size:31px; line-height:1.3;">${esc(item.text)}</span>` : ""}
       </div>
-      ${item.mark && item.icon ? `<span style="color:${accent}; display:flex;">${icon(item.icon, 72)}</span>` : ""}
+      ${item.mark && item.logo ? logoChip(item.logo, 68, t) : ""}
+      ${item.mark && !item.logo && item.icon ? `<span style="color:${accent}; display:flex;">${icon(item.icon, 72)}</span>` : ""}
     </div>`;
   });
   return frame(slide, ctx, tiles.join(""));

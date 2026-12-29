@@ -154,7 +154,7 @@ export interface BarsSlide extends SlideBase {
   type: "bars";
   eyebrow?: string;
   title: string;
-  groups: { label: string; bars: { label: string; value: number; display: string; series?: number }[] }[];
+  groups: { label: string; bars: { label: string; value: number; display: string; series?: number; logo?: string }[] }[];
   takeaway?: string;
   footnote?: string;
 }
@@ -165,7 +165,7 @@ export interface ChoicesSlide extends SlideBase {
   title: string;
   /** "solid" fills each tile with its series colour, for a closing slide. */
   style?: "tiles" | "solid";
-  items: { mark?: string; title: string; text?: string; icon?: SlideIcon; series?: number }[];
+  items: { mark?: string; title: string; text?: string; icon?: SlideIcon; logo?: string; series?: number }[];
   takeaway?: string;
   footnote?: string;
 }

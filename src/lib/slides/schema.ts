@@ -12,6 +12,8 @@ import { SLIDE_TYPES } from "@/types/carousel";
 const nonEmpty = (max: number) => z.string().trim().min(1).max(max);
 const series = z.number().int().min(0).max(3).optional();
 const optional = (max: number) => z.string().trim().max(max).optional();
+/** Only images uploaded to a project: no remote URLs in a slide. */
+const logo = z.string().regex(/^\/api\/projects\/[\w-]+\/assets\/[\w-]+\.(png|jpe?g|webp)$/).optional();
 
 export const coverSlideSchema = z.object({
   type: z.literal("cover"),
@@ -125,7 +127,7 @@ export const barsSlideSchema = z.object({
       z.object({
         label: nonEmpty(60),
         bars: z
-          .array(z.object({ label: nonEmpty(24), value: z.number().min(0), display: nonEmpty(16), series }))
+          .array(z.object({ label: nonEmpty(24), value: z.number().min(0), display: nonEmpty(16), series, logo }))
           .min(2)
           .max(4),
       })
@@ -148,6 +150,7 @@ export const choicesSlideSchema = z.object({
         title: nonEmpty(40),
         text: optional(70),
         icon: z.enum(["puzzle", "bolt", "swap", "frame"]).optional(),
+        logo,
         series,
       })
     )
