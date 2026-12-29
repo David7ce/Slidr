@@ -154,6 +154,8 @@ Puppeteer renders each slide at exact pixel dimensions; Sharp enforces sRGB.
 Export as **PNG** or **JPG** — a ZIP with one file per slide. Exports are also
 written to the project's `output/` directory.
 
+`pnpm export:deck <name-or-id> <dir>` does the same from a terminal (run it without arguments to list the carousels).
+
 Preview and export call the same renderer, so **what you see is what you ship**.
 
 ---

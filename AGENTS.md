@@ -10,6 +10,8 @@ A local-first AI carousel generator for Instagram, LinkedIn, and TikTok. The AI
 writes structured content; a deterministic renderer draws it. Carousels are JSON
 files on disk that the user owns.
 
+To export without the app: `pnpm export:deck <name-or-id> <dir>` (no arguments lists the carousels).
+
 ## The core invariant
 
 > **`carousel.json` is the single source of truth. HTML is derived, never stored.**

@@ -6,10 +6,13 @@ All notable changes to this project are documented here.
 
 ### Fixed
 
+- Cover figure: coins are solid and rest on each other, so each one hides the face of the one below.
 - 9:16: comparisons stack, diagrams group instead of stretching, and card outlines show on dark themes.
 
 ### Added
 
+- `pnpm export:deck <name-or-id> <dir>` writes a carousel as numbered PNGs without starting the app, and keeps a
+  copy of the carousel in `<dir>/source` that it can restore from.
 - `bars` and `choices` slides, a cover drawing, logos, icons and TikTok safe margins.
 - Editing of `bars` and `choices` slides in the editor.
 

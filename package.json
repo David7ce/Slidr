@@ -29,7 +29,8 @@
     "check:e2e": "tsx --tsconfig tsconfig.json scripts/verify-e2e.mts",
     "check:render": "tsx --tsconfig tsconfig.json scripts/render-matrix.mts",
     "doctor": "node scripts/doctor.mjs",
-    "demo": "tsx --tsconfig tsconfig.json scripts/demo-ai.mts"
+    "demo": "tsx --tsconfig tsconfig.json scripts/demo-ai.mts",
+    "export:deck": "tsx --tsconfig tsconfig.json scripts/export-deck.mts"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

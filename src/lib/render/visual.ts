@@ -118,10 +118,13 @@ export function renderChoices(slide: ChoicesSlide, ctx: TemplateContext): string
 export function coverFigure(figure: CoverFigure[], t: RenderTokens): string {
   const columns = figure.map((column) => {
     const color = seriesColor(column.series, t);
-    const height = 80 + (column.units - 1) * 56;
+    // A coin is 32 thick and rests on the one below, so it hides that coin's face.
+    const height = 88 + (column.units - 1) * 32;
     const discs = Array.from({ length: column.units }, (_, i) => {
-      const y = height - 74 - i * 56; // 74: how far below y a disc reaches
-      return `<path d="M4 ${y + 24}v24c0 14 41 26 92 26s92-12 92-26v-24z" fill="${color}" opacity="0.65"/>
+      const y = height - 85 - i * 32; // 85: how far below y a disc and its outline reach
+      const side = `M4 ${y + 24}v32c0 14 41 26 92 26s92-12 92-26v-32z`;
+      return `<path d="${side}" fill="${color}"/>
+        <path d="${side}" fill="${t.colors.background}" opacity="0.35" stroke="${t.colors.background}" stroke-width="4"/>
         <ellipse cx="96" cy="${y + 24}" rx="92" ry="22" fill="${color}"/>
         <ellipse cx="96" cy="${y + 24}" rx="56" ry="12" fill="none" stroke="${t.colors.background}" stroke-width="5" opacity="0.6"/>`;
     });
