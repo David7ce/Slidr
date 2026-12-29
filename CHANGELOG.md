@@ -6,6 +6,7 @@ All notable changes to this project are documented here.
 
 ### Fixed
 
+- A brand logo now shows top-left, at a readable size, in every theme; it was tiny or invisible.
 - Cover figure: coins are solid and rest on each other, so each one hides the face of the one below.
 - 9:16: comparisons stack, diagrams group instead of stretching, and card outlines show on dark themes.
 

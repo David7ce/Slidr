@@ -38,13 +38,16 @@ export function shell(inner: string, opts: ShellOptions): string {
 
   // If a logo is configured it replaces the brand name, so the two never
   // compete for the same corner.
+  const logoHeight = Math.round(56 * t.scale);
   const brandMark = brand?.logoUrl
-    ? `<img src="${esc(brand.logoUrl)}" alt="" style="height:${Math.round(28 * t.scale)}px; max-width:${Math.round(160 * t.scale)}px; object-fit:contain;" />`
+    ? `<img src="${esc(brand.logoUrl)}" alt="" style="display:block; height:${logoHeight}px; max-width:${logoHeight * 4}px; object-fit:contain;" />`
     : brand?.name
       ? `<span>${esc(brand.name)}</span>`
       : "";
 
-  const placement = t.brandPlacement ?? "footer";
+  // A logo is the channel's mark: it keeps one visible place in every theme.
+  // Faded across the middle, or squeezed into the footer, it cannot be read.
+  const placement = brand?.logoUrl ? "corner" : (t.brandPlacement ?? "footer");
 
   // The footer always carries the slide counter; the brand joins it only in
   // the default "footer" placement.
@@ -56,14 +59,18 @@ export function shell(inner: string, opts: ShellOptions): string {
 
   const inset = t.safe ?? { top: t.pad, right: t.pad, bottom: t.pad, left: t.pad };
   // A corner brand sits inside the top margin, so the content starts below it.
-  const brandRoom = t.safe && placement === "corner" && brandMark ? t.sizes.small * 2 + 16 : 0;
+  const brandRoom = brand?.logoUrl
+    ? logoHeight + 24
+    : t.safe && placement === "corner" && brandMark
+      ? t.sizes.small * 2 + 16
+      : 0;
 
   // Non-footer placements render the brand as an absolutely-positioned layer
   // so it never participates in the flex layout.
   const brandLayer =
     placement !== "footer" && brandMark
       ? placement === "corner"
-        ? `<div style="position:absolute; top:${inset.top}px; left:${inset.left}px; z-index:2; font-family:${t.fonts.bodyStack}; font-size:${t.sizes.small}px; color:${t.colors.text}; opacity:0.6; letter-spacing:0.08em; text-transform:uppercase;">${brandMark}</div>`
+        ? `<div style="position:absolute; top:${inset.top}px; left:${inset.left}px; z-index:2; font-family:${t.fonts.bodyStack}; font-size:${t.sizes.small}px; color:${t.colors.text}; opacity:${brand?.logoUrl ? 0.9 : 0.6}; letter-spacing:0.08em; text-transform:uppercase;">${brandMark}</div>`
         : placement === "watermark"
           ? `<div style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; z-index:0; pointer-events:none; font-family:${t.fonts.headingStack}; font-size:${Math.round(t.sizes.hook * 1.6)}px; font-weight:800; color:${t.colors.text}; opacity:0.06; letter-spacing:-0.02em; white-space:nowrap; overflow:hidden;">${brandMark}</div>`
           : ""
