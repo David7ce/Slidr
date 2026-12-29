@@ -62,6 +62,8 @@ export interface CoverSlide extends SlideBase {
   eyebrow?: string;
   /** Stacked columns that show a ratio, such as 1 against 5. */
   figure?: CoverFigure[];
+  /** An uploaded drawing in place of the figure. */
+  image?: string;
 }
 
 export interface TextSlide extends SlideBase {
@@ -148,13 +150,13 @@ export interface CoverFigure {
   series?: number;
 }
 
-export type SlideIcon = "puzzle" | "bolt" | "swap" | "frame";
+export type SlideIcon = "puzzle" | "bolt" | "swap" | "frame" | "eye" | "ear" | "yes" | "half" | "no";
 
 export interface BarsSlide extends SlideBase {
   type: "bars";
   eyebrow?: string;
   title: string;
-  groups: { label: string; bars: { label: string; value: number; display: string; series?: number; logo?: string }[] }[];
+  groups: { label: string; /** Value of a full bar; defaults to the largest. */ max?: number; bars: { label: string; value: number; display: string; series?: number; logo?: string }[] }[];
   takeaway?: string;
   footnote?: string;
 }

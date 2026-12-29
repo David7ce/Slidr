@@ -119,7 +119,7 @@ const slideContentProperties = {
   },
   items: {
     type: "array",
-    description: "choices only — 2 to 4 tiles: {mark, title, text, icon: puzzle|bolt|swap|frame, series 0-3}.",
+    description: "choices only — 2 to 4 tiles: {mark, title, text, icon: puzzle|bolt|swap|frame|eye|ear|yes|half|no, series 0-3}.",
     items: { type: "object" },
   },
   style: { type: "string", enum: ["tiles", "solid"], description: "choices only." },

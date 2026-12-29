@@ -65,7 +65,7 @@ export function renderCover(slide: CoverSlide, ctx: TemplateContext): string {
       color:${t.colors.text};
       margin:0;
     ">${esc(slide.title)}</h1>
-    ${slide.figure ? coverFigure(slide.figure, t) : rule(t)}
+    ${slide.image ? `<img src="${esc(slide.image)}" alt="" style="width:100%; max-height:${Math.round(t.height * 0.4)}px; object-fit:contain;" />` : slide.figure ? coverFigure(slide.figure, t) : rule(t)}
     ${slide.subtitle ? `<p style="font-family:${t.fonts.bodyStack}; font-size:${t.sizes.h2}px; line-height:1.4; color:${t.colors.text}; opacity:0.75; margin:0; max-width:85%;">${esc(slide.subtitle)}</p>` : ""}
   `;
   return shell(inner, { ...ctx, center: true, gradient: true });

@@ -25,12 +25,21 @@ function seriesColor(series: number | undefined, t: RenderTokens): string {
   return set[series % set.length];
 }
 
-const ICONS: Record<SlideIcon, string> = {
+const ICONS = {
   puzzle: `<path d="M4 4h5a3 3 0 1 0 6 0h5v5a3 3 0 1 0 0 6v5h-5a3 3 0 1 0-6 0H4v-5a3 3 0 1 0 0-6z" fill="currentColor"/>`,
   bolt: `<path d="M13 2 4 14h6l-1 8 11-13h-7z" fill="currentColor"/>`,
   swap: `<path d="M3 8h15m-4-5 5 5-5 5M21 16H6m4-5-5 5 5 5" fill="none" stroke="currentColor" stroke-width="2.6"/>`,
   frame: `<rect x="3" y="3" width="18" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-dasharray="4 2.6"/><rect x="9" y="9" width="6" height="6" rx="1" fill="currentColor"/>`,
-};
+} as Record<SlideIcon, string>;
+
+const line = (d: string) => `<path d="${d}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+Object.assign(ICONS, {
+  eye: line("M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zm10-3a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"),
+  ear: line("M6 9a6 6 0 1 1 12 0c0 4-4 5-4 8a3.5 3.5 0 0 1-7 0m2-8a3 3 0 0 1 6 0"),
+  yes: line("M4 13l5 5L20 6"),
+  half: line("M4 12c3-4 5-4 8 0s5 4 8 0"),
+  no: line("M6 6l12 12M18 6L6 18"),
+});
 
 const icon = (name: SlideIcon, size: number) =>
   `<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink:0;">${ICONS[name]}</svg>`;
@@ -65,14 +74,14 @@ export function renderBars(slide: BarsSlide, ctx: TemplateContext): string {
   const t = ctx.tokens;
   const groups = slide.groups.map((group) => {
     // Each group is scaled to its own largest value: groups are not comparable.
-    const max = Math.max(...group.bars.map((b) => b.value));
+    const max = group.max ?? Math.max(...group.bars.map((b) => b.value));
     const rows = group.bars.map(
       (b) => `
       <div style="display:flex; flex-direction:column; gap:10px;">
         <div style="display:flex; justify-content:space-between; gap:16px; font-size:36px; font-weight:700; white-space:nowrap;">
           <span style="display:flex; align-items:center; gap:14px; color:${seriesColor(b.series, t)};">${b.logo ? logoChip(b.logo, 36, t) : ""}${esc(b.label)}</span><span>${esc(b.display)}</span>
         </div>
-        <div style="height:40px; width:${max > 0 ? Math.max(3, (b.value / max) * 100) : 3}%; border-radius:12px; background:${seriesColor(b.series, t)};"></div>
+        <div style="height:40px; width:${max > 0 ? Math.max(3, Math.min(1, b.value / max) * 100) : 3}%; border-radius:12px; background:${seriesColor(b.series, t)};"></div>
       </div>`
     );
     return `<div style="display:flex; flex-direction:column; gap:22px;">

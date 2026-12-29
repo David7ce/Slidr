@@ -25,6 +25,7 @@ export const coverSlideSchema = z.object({
     .min(2)
     .max(3)
     .optional(),
+  image: z.string().regex(/^\/api\/projects\/[\w-]+\/assets\/[\w-]+\.(png|jpe?g|webp)$/).optional(),
 });
 
 export const textSlideSchema = z.object({
@@ -126,6 +127,7 @@ export const barsSlideSchema = z.object({
     .array(
       z.object({
         label: nonEmpty(60),
+        max: z.number().positive().optional(),
         bars: z
           .array(z.object({ label: nonEmpty(24), value: z.number().min(0), display: nonEmpty(16), series, logo }))
           .min(2)
@@ -149,7 +151,7 @@ export const choicesSlideSchema = z.object({
         mark: optional(3),
         title: nonEmpty(40),
         text: optional(70),
-        icon: z.enum(["puzzle", "bolt", "swap", "frame"]).optional(),
+        icon: z.enum(["puzzle", "bolt", "swap", "frame", "eye", "ear", "yes", "half", "no"]).optional(),
         logo,
         series,
       })
