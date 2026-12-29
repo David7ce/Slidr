@@ -15,6 +15,7 @@ export type ExportFormat = "png" | "jpg";
 
 // Singleton browser with lifecycle management
 let browser: Browser | null = null;
+let launching: Promise<Browser> | null = null;
 let exportCount = 0;
 const MAX_EXPORTS_BEFORE_RESTART = 50;
 
@@ -36,7 +37,7 @@ function getChromeExecutablePath(): string | undefined {
 
   for (const candidate of candidates) {
     try {
-      if (existsSync(candidate)) return candidate;
+      if (existsSync(/* turbopackIgnore: true */ candidate)) return candidate;
     } catch {
       // ignore
     }
@@ -45,22 +46,31 @@ function getChromeExecutablePath(): string | undefined {
   return undefined;
 }
 
+/**
+ * One shared browser. The pending launch is cached, so that the slides exported
+ * in parallel wait for the same Chrome instead of each starting their own.
+ */
 async function getBrowser(): Promise<Browser> {
   if (browser && exportCount >= MAX_EXPORTS_BEFORE_RESTART) {
-    await browser.close().catch(() => {});
-    browser = null;
-    exportCount = 0;
+    await closeBrowser();
   }
-  if (!browser || !browser.isConnected()) {
-    const executablePath = getChromeExecutablePath();
-    browser = await puppeteer.launch({
+  if (browser?.connected) return browser;
+
+  launching ??= puppeteer
+    .launch({
       headless: true,
-      executablePath,
+      executablePath: getChromeExecutablePath(),
       args: ["--no-sandbox", "--disable-setuid-sandbox", "--disable-gpu"],
+    })
+    .then((launched) => {
+      browser = launched;
+      exportCount = 0;
+      return launched;
+    })
+    .finally(() => {
+      launching = null;
     });
-    exportCount = 0;
-  }
-  return browser;
+  return launching;
 }
 
 /**
@@ -86,7 +96,7 @@ async function inlineImages(html: string): Promise<string> {
       if (!name || !projectId) continue;
 
       const fullPath = path.join(projectDir, projectId, "assets", path.basename(name));
-      const buffer = await readFile(fullPath);
+      const buffer = await readFile(/* turbopackIgnore: true */ fullPath);
       const ext = path.extname(name).toLowerCase();
       const mime =
         ext === ".png"
@@ -140,19 +150,10 @@ export async function exportSlide(
 
   try {
     await page.setViewport({ width, height, deviceScaleFactor: 1 });
-    await page.setContent(fullHtml, { waitUntil: "domcontentloaded", timeout: 15000 });
-
-    await page
-      .waitForFunction(
-        () =>
-          document.fonts.ready.then(() =>
-            [...document.fonts].every((f) => f.status === "loaded")
-          ),
-        { timeout: 10000 }
-      )
-      .catch(() => {
-        // Font loading timeout — proceed with whatever loaded
-      });
+    await page.setContent(fullHtml, { waitUntil: "load", timeout: 15000 });
+    // Waits for the fonts this slide uses. Faces it never uses stay "unloaded"
+    // for good, so waiting for every face would always run into the timeout.
+    await page.evaluate(() => document.fonts.ready.then(() => true));
 
     const screenshotBuffer = await page.screenshot({
       type: "png",
@@ -172,39 +173,27 @@ export async function exportSlide(
 
 /**
  * Export all slides of a carousel to image buffers.
- * Processes up to 3 slides concurrently.
+ *
+ * One at a time: screenshots taken from several tabs of one headless Chrome
+ * can stall until they time out.
  */
 export async function exportAllSlides(
   slides: Slide[],
   theme: Theme,
   aspectRatio: AspectRatio,
-  opts?: {
-    format?: ExportFormat;
-    brand?: SlideBrand;
-    onProgress?: (current: number, total: number) => void;
-  }
+  opts?: { format?: ExportFormat; brand?: SlideBrand }
 ): Promise<{ name: string; buffer: Buffer }[]> {
   const format = opts?.format ?? "png";
-  const ext = format === "jpg" ? "jpg" : "png";
   const results: { name: string; buffer: Buffer }[] = [];
-  const CONCURRENCY = 3;
 
-  for (let i = 0; i < slides.length; i += CONCURRENCY) {
-    const batch = slides.slice(i, i + CONCURRENCY);
-    const batchResults = await Promise.all(
-      batch.map(async (slide, batchIdx) => {
-        const idx = i + batchIdx;
-        const buffer = await exportSlide(slide, theme, aspectRatio, {
-          index: idx + 1,
-          total: slides.length,
-          brand: opts?.brand,
-          format,
-        });
-        opts?.onProgress?.(idx + 1, slides.length);
-        return { name: `slide-${String(idx + 1).padStart(2, "0")}.${ext}`, buffer };
-      })
-    );
-    results.push(...batchResults);
+  for (const [i, slide] of slides.entries()) {
+    const buffer = await exportSlide(slide, theme, aspectRatio, {
+      index: i + 1,
+      total: slides.length,
+      brand: opts?.brand,
+      format,
+    });
+    results.push({ name: `slide-${String(i + 1).padStart(2, "0")}.${format}`, buffer });
   }
 
   return results;
@@ -215,11 +204,10 @@ export async function exportAllSlides(
  * Long-lived servers should not call this; CLI scripts must, so they can exit.
  */
 export async function closeBrowser(): Promise<void> {
-  if (browser) {
-    await browser.close().catch(() => {});
-    browser = null;
-    exportCount = 0;
-  }
+  const current = browser;
+  browser = null;
+  exportCount = 0;
+  await current?.close().catch(() => {});
 }
 
 /** Resolve the theme for a carousel, falling back to the first available. */
