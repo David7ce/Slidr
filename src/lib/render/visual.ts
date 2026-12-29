@@ -120,7 +120,7 @@ export function coverFigure(figure: CoverFigure[], t: RenderTokens): string {
     const color = seriesColor(column.series, t);
     const height = 80 + (column.units - 1) * 56;
     const discs = Array.from({ length: column.units }, (_, i) => {
-      const y = height - 56 - i * 56;
+      const y = height - 74 - i * 56; // 74: how far below y a disc reaches
       return `<path d="M4 ${y + 24}v24c0 14 41 26 92 26s92-12 92-26v-24z" fill="${color}" opacity="0.65"/>
         <ellipse cx="96" cy="${y + 24}" rx="92" ry="22" fill="${color}"/>
         <ellipse cx="96" cy="${y + 24}" rx="56" ry="12" fill="none" stroke="${t.colors.background}" stroke-width="5" opacity="0.6"/>`;
